@@ -187,7 +187,6 @@ export class Flipbook {
     const left = left0 * (1 - z);
     const top = top0 * (1 - z);
     c.save();
-    c.globalAlpha = enter;
     c.translate(left, top);
     c.scale(k, k);
     c.rotate((-0.022 + (1 - enter) * 0.05) * (1 - z));
@@ -232,6 +231,13 @@ export class Flipbook {
     c.fillStyle = `rgba(16,38,34,${0.16 * (1 - z)})`;
     c.fillRect(0, 0, 3, ph);
     c.restore();
+    // Fade the whole picture in together, so the pages never show through the cover.
+    if (enter < 1) {
+      c.globalAlpha = 1 - enter;
+      c.fillStyle = palette.sky[0];
+      c.fillRect(0, 0, w, h);
+      c.globalAlpha = 1;
+    }
   }
 
   private sheetInAir(c: CanvasRenderingContext2D, img: HTMLCanvasElement, q: number, stiff: boolean) {
