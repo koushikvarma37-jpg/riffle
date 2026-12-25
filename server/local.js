@@ -25,7 +25,7 @@ if (process.argv.includes('--dev')) {
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
-  if (url.pathname.startsWith('/api/')) {
+  if (url.pathname.startsWith('/api/') || url.pathname === '/.well-known/oauth-cimd') {
     const chunks = [];
     for await (const c of req) chunks.push(c);
     const out = await handle(
@@ -39,7 +39,7 @@ createServer(async (req, res) => {
   if (vite) return vite.middlewares(req, res);
   const dist = join(root, 'dist');
   let path = normalize(join(dist, decodeURIComponent(url.pathname)));
-  if (!path.startsWith(dist) || url.pathname === '/') path = join(dist, 'index.html');
+  if (!path.startsWith(dist) || ['/', '/oauth/callback/huggingface'].includes(url.pathname)) path = join(dist, 'index.html');
   try {
     const data = await readFile(path);
     res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream' });

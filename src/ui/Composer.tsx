@@ -51,9 +51,9 @@ function Slot({ name, photo, onPhoto, onProblem }: { name: string; photo: Photo 
 
 type Props = {
   order: Order; server: Server | null; paying: Paying; busy: boolean; problem: string;
-  set: (p: Partial<Order>) => void; onMode: (m: Mode) => void; onMake: () => void; onProblem: (m: string) => void; onType: () => void; price: number; sending: string;
+  set: (p: Partial<Order>) => void; onMode: (m: Mode) => void; onMake: () => void; onProblem: (m: string) => void; onType: () => void; price: number; sending: string; onSignIn?: () => void;
 };
-export function Composer({ order, server, paying, busy, problem, set, onMode, onMake, onProblem, onType, price, sending }: Props) {
+export function Composer({ order, server, paying, busy, problem, set, onMode, onMake, onProblem, onType, price, sending, onSignIn }: Props) {
   const { mode } = order;
   const typing = useRef(0);
   const last = useRef(-1);
@@ -149,7 +149,7 @@ export function Composer({ order, server, paying, busy, problem, set, onMode, on
       </div>
 
       <div className="go">
-        <p className={problem ? 'go-note bad' : 'go-note'} role={problem ? 'alert' : undefined}>{problem || cost}</p>
+        <p className={problem ? 'go-note bad' : 'go-note'} role={problem ? 'alert' : undefined}>{problem || cost}{free && !problem && onSignIn && <>. <button type="button" className="link" onClick={onSignIn}>Sign in for your own free time</button></>}</p>
         <button type="button" className="main" disabled={busy || (paying !== 'none' && !!missing)} onClick={onMake}>
           {busy ? sending : paying === 'none' ? 'Add your key' : missing || 'Make the clip'}
         </button>

@@ -43,7 +43,8 @@ type Desk = { read: () => Promise<Keys>; write: (k: Keys) => Promise<void>; ink:
 export const desk = (window as unknown as { riffleDesktop?: Desk }).riffleDesktop;
 export const loadKeys = async (): Promise<Keys> => {
   const none = { own: '', pass: '', hf: '' };
-  return desk ? { ...none, ...(await desk.read().catch(() => none)) } : read('riffle.keys', none);
+  const k: Keys = desk ? { ...none, ...(await desk.read().catch(() => none)) } : read<Keys>('riffle.keys', none);
+  return k.hfUntil && Date.now() > k.hfUntil ? { own: k.own, pass: k.pass, hf: '' } : k;
 };
 export const saveKeys = async (k: Keys) => (desk ? desk.write(k) : write('riffle.keys', k));
 

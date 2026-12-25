@@ -3,6 +3,7 @@ import { Stage, type StageHandle } from './scene/Stage';
 import { hourNow, type Hour } from './scene/world';
 import { ApiError, checkClip, fetchClip, getServer, startClip } from './lib/api';
 import { makeFree, type Progress } from './lib/free';
+import { canSignIn, finishSignIn, returning, signIn, takeDraft } from './lib/signin';
 import { hasPerson } from './lib/people';
 import { refused, REFUSAL } from '../server/words.js';
 import { frameOf, matchShape, photoFrom } from './lib/photos';
@@ -25,7 +26,7 @@ const moving = (c: Clip) => c.state === 'queued' || c.state === 'making';
 export function App() {
   const [prefs, setPrefs] = useState(loadPrefs);
   const [calm, setCalm] = useState(quiet.matches);
-  const [intro, setIntro] = useState(prefs.intro && !quiet.matches);
+  const [intro, setIntro] = useState(prefs.intro && !quiet.matches && !returning);
   const [ready, setReady] = useState(!intro);
   const [run, setRun] = useState(0);
   const [hour, setHour] = useState<Hour>(pickHour);
@@ -58,7 +59,19 @@ export function App() {
 
   useEffect(() => {
     getServer().then(setServer).catch(() => {});
-    loadKeys().then(setKeys);
+    loadKeys().then(async (k) => {
+      setKeys(k);
+      if (!returning) return;
+      const draft = takeDraft();
+      if (draft) setOrder(draft);
+      try {
+        const next = { ...k, ...(await finishSignIn()) };
+        setKeys(next);
+        await saveKeys(next);
+      } catch (e) {
+        setProblem((e as Error).message);
+      }
+    });
     allClips().then((list) => setClips(list.map((c) => {
       // Free clips are made over a live connection, so closing the app ends them.
       if (c.order.model !== 'wan22' || !moving(c)) return c;
@@ -291,12 +304,12 @@ export function App() {
           {current ? (
             <>
               {riding || current.state === 'failed' ? <div className="sky" /> : null}
-              <ClipView key={current.id + (current.state === 'done')} clip={current} progress={progress[current.id]} onClose={() => setOpen(null)} onAgain={() => again(current)} onContinue={() => carryOn(current)} onDelete={() => remove(current)} onProblem={setProblem} />
+              <ClipView key={current.id + (current.state === 'done')} clip={current} progress={progress[current.id]} onClose={() => setOpen(null)} onAgain={() => again(current)} onContinue={() => carryOn(current)} onDelete={() => remove(current)} onSignIn={canSignIn && !keys.hf ? () => signIn(current.order) : undefined} onProblem={setProblem} />
             </>
           ) : (
             <>
               <div className="sky"><h1 key={order.mode}>{HEAD[order.mode]}</h1></div>
-              <Composer order={order} server={server} paying={paying} busy={busy} problem={problem} set={set} onMode={onMode} onMake={make} onProblem={setProblem} onType={() => stage.current?.nudge()} price={price} sending={sending} />
+              <Composer order={order} server={server} paying={paying} busy={busy} problem={problem} set={set} onMode={onMode} onMake={make} onProblem={setProblem} onType={() => stage.current?.nudge()} price={price} sending={sending} onSignIn={canSignIn && !keys.hf ? () => signIn(order) : undefined} />
             </>
           )}
         </main>
@@ -304,6 +317,7 @@ export function App() {
       {sheet === 'library' && <Library clips={clips} onClose={() => setSheet(null)} onOpen={(id) => { setOpen(id); setSheet(null); }} />}
       {sheet === 'settings' && (
         <Settings
+          onSignIn={canSignIn ? () => signIn(order) : undefined}
           keys={keys} server={server} intro={prefs.intro} onClose={() => setSheet(null)}
           onKeys={(k) => { setKeys(k); setProblem(''); setSheet(null); saveKeys(k).catch(() => setProblem('Your key works for now but could not be saved. You will need to add it again next time.')); }}
           onIntro={(v) => { const n = { ...prefs, intro: v }; setPrefs(n); savePrefs(n); }}

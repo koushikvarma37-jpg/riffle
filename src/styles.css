@@ -132,6 +132,10 @@ textarea::placeholder { color: var(--soft-ink); opacity: 1; }
 .waiting-word { font-family: var(--hand); font-weight: 600; font-size: clamp(25px, 4.4vw, 36px); line-height: 1.15; letter-spacing: -0.015em; animation: write 0.7s steps(16) both; }
 .waiting-fact { font-weight: 500; text-wrap: pretty; }
 .waiting-foot { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.link { display: inline; padding: 6px 0; font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold-down); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.who { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding: 16px; border-radius: 16px; background: var(--well); }
+.who p { font-size: 15px; color: var(--soft-ink); }
+.who button { flex: none; }
 .detail { margin-top: 2px; font-size: 14px; }
 .detail summary { cursor: pointer; min-height: 32px; font-weight: 560; }
 .detail p { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
@@ -219,6 +223,7 @@ main.viewing { justify-content: flex-start; perspective: 1800px; }
   .sheet-in { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
   .grid { grid-template-columns: 1fr 1fr; }
   .row { flex-wrap: wrap; }
+  .who { flex-direction: column; align-items: stretch; }
 }
 @media (min-width: 761px) and (max-height: 779px) {
   .sky, .desk .sky { height: calc(47dvh - 62px); min-height: 200px; padding-top: 0; }

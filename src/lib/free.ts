@@ -22,9 +22,9 @@ function explain(raw: string, space: string, token: string, hid: boolean): ApiEr
   if (/quota|runs limit|gpu limit|larger than the maximum|requested vs/.test(m))
     return out('free_used', token
       ? 'Today’s free GPU time is used up. It comes back 24 hours after you first used it.'
-      : 'There isn’t enough free GPU time left for this clip. Add a free Hugging Face token in Settings to get more, or come back tomorrow.');
+      : 'The free GPU time shared by people on your network is used up. Sign in with a free Hugging Face account to use your own.');
   if (/no gpu|queue|too many|429/.test(m)) return out('busy', 'The free machines are full right now. Try again in a few minutes.');
-  if (token && /401|unauthor|invalid[^.]*token|token[^.]*invalid/.test(m)) return out('bad_hf', 'Hugging Face did not accept your token. Check it in Settings.');
+  if (token && /401|unauthor|invalid[^.]*token|token[^.]*invalid/.test(m)) return out('bad_hf', 'Your Hugging Face sign-in has expired. Sign in again in Settings.');
   if (hid) return out('left', 'The connection dropped when Riffle left the screen. Try again and stay on this screen until it’s done.');
   return out('free_down', 'The free server is not answering. Try again later, or switch to HappyWan.');
 }

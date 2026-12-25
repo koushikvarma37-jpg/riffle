@@ -235,11 +235,28 @@ async function config(request, s, ledger) {
   });
 }
 
+// How this site introduces itself to Hugging Face for "Sign in with Hugging Face".
+function identity(request) {
+  const { origin } = new URL(request.url);
+  return new Response(
+    JSON.stringify({
+      client_id: `${origin}/.well-known/oauth-cimd`,
+      client_name: 'Riffle',
+      client_uri: origin,
+      logo_uri: `${origin}/icon-512.png`,
+      redirect_uris: [`${origin}/oauth/callback/huggingface`],
+      token_endpoint_auth_method: 'none',
+    }),
+    { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=300', 'access-control-allow-origin': '*' } },
+  );
+}
+
 export async function handle(request, env) {
   const s = settings(env);
   const path = new URL(request.url).pathname;
   try {
     const ledger = ledgerFrom(env);
+    if (path === '/.well-known/oauth-cimd' || path === '/api/oauth-cimd') return identity(request);
     if (path === '/api/config' && request.method === 'GET') return await config(request, s, ledger);
     if (path === '/api/clips' && request.method === 'POST') return await create(request, s, ledger);
     if (path === '/api/clip-status' && request.method === 'GET') return await status(request, s, ledger);

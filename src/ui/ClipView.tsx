@@ -60,11 +60,12 @@ function Making({ clip, onLeave, onCancel, progress }: { clip: Clip; onLeave: ()
   );
 }
 
-type Props = { clip: Clip; progress?: Progress; onClose: () => void; onAgain: () => void; onContinue: () => void; onDelete: () => void; onProblem: (m: string) => void };
-export function ClipView({ clip, progress, onClose, onAgain, onContinue, onDelete, onProblem }: Props) {
+type Props = { onSignIn?: () => void; clip: Clip; progress?: Progress; onClose: () => void; onAgain: () => void; onContinue: () => void; onDelete: () => void; onProblem: (m: string) => void };
+export function ClipView({ onSignIn, clip, progress, onClose, onAgain, onContinue, onDelete, onProblem }: Props) {
   const url = useUrl(clip.video);
   const [sure, setSure] = useState(false);
   if (clip.state === 'queued' || clip.state === 'making') return <Making clip={clip} progress={progress} onLeave={onClose} onCancel={onDelete} />;
+  const signin = !!onSignIn && clip.order.model === 'wan22' && /free GPU time/.test(clip.problem ?? '');
   if (clip.state === 'failed')
     return (
       <Glass as="section" className="waiting" aria-label="Clip failed">
@@ -74,7 +75,8 @@ export function ClipView({ clip, progress, onClose, onAgain, onContinue, onDelet
         <div className="waiting-foot">
           <span className="waiting-title">{titleOf(clip)}</span>
           <button type="button" className="soft" onClick={onDelete}>Delete</button>
-          <button type="button" className="main" onClick={onAgain}>Edit and try again</button>
+          {signin && <button type="button" className="soft" onClick={onAgain}>Edit</button>}
+          {signin ? <button type="button" className="main" onClick={onSignIn}>Sign in with Hugging Face</button> : <button type="button" className="main" onClick={onAgain}>Edit and try again</button>}
         </div>
       </Glass>
     );

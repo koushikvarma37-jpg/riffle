@@ -30,4 +30,4 @@ export type Server = {
   spaces: Spaces;
   rates: Record<PaidModel, Record<Quality, number>>;
 };
-export type Keys = { own: string; pass: string; hf: string };
+export type Keys = { own: string; pass: string; hf: string; hfName?: string; hfUntil?: number };

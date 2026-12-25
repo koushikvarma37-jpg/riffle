@@ -59,22 +59,30 @@ export function Library({ clips, onOpen, onClose }: { clips: Clip[]; onOpen: (id
 const onIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const installed = matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 
-type SProps = { keys: Keys; server: Server | null; intro: boolean; onKeys: (k: Keys) => void; onIntro: (v: boolean) => void; onPlay: () => void; onClose: () => void };
-export function Settings({ keys, server, intro, onKeys, onIntro, onPlay, onClose }: SProps) {
+type SProps = { onSignIn?: () => void; keys: Keys; server: Server | null; intro: boolean; onKeys: (k: Keys) => void; onIntro: (v: boolean) => void; onPlay: () => void; onClose: () => void };
+export function Settings({ onSignIn, keys, server, intro, onKeys, onIntro, onPlay, onClose }: SProps) {
   const [own, setOwn] = useState(keys.own);
   const [pass, setPass] = useState(keys.pass);
-  const [hf, setHf] = useState(keys.hf);
+  const [hf, setHf] = useState(keys.hfName ? '' : keys.hf);
   const oddHf = hf.trim() !== '' && !/^hf_/.test(hf.trim());
   const odd = own.trim() !== '' && !/^sk-or-/.test(own.trim());
-  const changed = own.trim() !== keys.own || pass.trim() !== keys.pass || hf.trim() !== keys.hf;
+  const changed = own.trim() !== keys.own || pass.trim() !== keys.pass || hf.trim() !== (keys.hfName ? '' : keys.hf);
   return (
     <Sheet title="Settings" onClose={onClose}>
-      {import.meta.env.VITE_PREVIEW ? <p>This is a design preview, so there are no keys to add here.</p> : <form onSubmit={(e) => { e.preventDefault(); if (!odd && !oddHf) onKeys({ own: own.trim(), pass: pass.trim(), hf: hf.trim() }); }}>
+      {onSignIn && (
+        <div className="who">
+          <div><strong>{keys.hf ? (keys.hfName ? `Signed in to Hugging Face as ${keys.hfName}` : 'Using your Hugging Face token') : 'Free clips'}</strong>
+            <p>{keys.hf ? 'Free clips use your own daily GPU time, about 5 minutes.' : 'Sign in with a free Hugging Face account to get your own daily GPU time.'}</p></div>
+          {keys.hf ? <button type="button" className="soft" onClick={() => onKeys({ own: keys.own, pass: keys.pass, hf: '' })}>Sign out</button>
+            : <button type="button" className="main" onClick={onSignIn}>Sign in with Hugging Face</button>}
+        </div>
+      )}
+      {import.meta.env.VITE_PREVIEW ? <p>This is a design preview, so there are no keys to add here.</p> : <form onSubmit={(e) => { e.preventDefault(); if (!odd && !oddHf) onKeys({ ...(hf.trim() || !keys.hfName ? { hf: hf.trim() } : { hf: keys.hf, hfName: keys.hfName, hfUntil: keys.hfUntil }), own: own.trim(), pass: pass.trim() }); }}>
         <label className="field">
-          <span>Hugging Face token, for more free clips</span>
+          <span>{onSignIn ? 'Or paste a Hugging Face token' : 'Hugging Face token, for free clips'}</span>
           <input type="password" value={hf} onChange={(e) => setHf(e.target.value)} autoComplete="off" spellCheck={false} placeholder="hf_…" />
           <small className={oddHf ? 'bad' : ''}>
-            {oddHf ? 'Hugging Face tokens start with hf_. Check you copied all of it.' : <>Optional. Wan 2.2 works without it, but a free account more than doubles your daily GPU time. Make a read token at <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer">huggingface.co/settings/tokens</a>.</>}
+            {oddHf ? 'Hugging Face tokens start with hf_. Check you copied all of it.' : <>Optional. Make a free read token at <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noreferrer">huggingface.co/settings/tokens</a>.</>}
           </small>
         </label>
         <label className="field">
