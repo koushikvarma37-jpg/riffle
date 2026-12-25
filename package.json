@@ -1,0 +1,34 @@
+{
+  "name": "riffle",
+  "productName": "Riffle",
+  "version": "1.0.0",
+  "description": "Turn words and photos into short films",
+  "author": "Koushik",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "node server/local.js --dev",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/local.js",
+    "test": "node --test tests/*.test.js",
+    "desktop": "vite build && electron .",
+    "installer": "node scripts/installer.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/shantell-sans": "^5.3.1",
+    "@gradio/client": "^2.9.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vladmandic/human": "^3.3.6",
+    "electron": "45.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "resedit": "^3.1.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

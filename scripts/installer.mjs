@@ -1,0 +1,30 @@
+// Builds release/Riffle Setup.exe on Linux.
+// Needs ELECTRON_WIN (unzipped electron win32-x64 folder) and MAKENSIS, NSISDIR (NSIS 3).
+import { cpSync, rmSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, resolve } from 'node:path';
+import * as R from 'resedit';
+const root = resolve(import.meta.dirname, '..');
+const out = join(root, 'release/win');
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+cpSync(process.env.ELECTRON_WIN, out, { recursive: true });
+rmSync(join(out, 'resources/default_app.asar'), { force: true });
+const app = join(out, 'resources/app');
+mkdirSync(app, { recursive: true });
+for (const f of ['dist', 'electron', 'server/core.js', 'server/ledger.js', 'server/models.js', 'server/words.js']) cpSync(join(root, f), join(app, f), { recursive: true });
+const { name, productName, version, author, type, main } = JSON.parse(readFileSync(join(root, 'package.json')));
+writeFileSync(join(app, 'package.json'), JSON.stringify({ name, productName, version, author, type, main }));
+const exe = join(out, 'electron.exe');
+const pe = R.NtExecutable.from(readFileSync(exe));
+const res = R.NtExecutableResource.from(pe);
+const icon = R.Data.IconFile.from(readFileSync(join(root, 'electron/icon.ico')));
+for (const g of R.Resource.IconGroupEntry.fromEntries(res.entries)) R.Resource.IconGroupEntry.replaceIconsForResource(res.entries, g.id, g.lang, icon.icons.map((i) => i.data));
+const v = R.Resource.VersionInfo.fromEntries(res.entries)[0];
+v.setFileVersion(1, 0, 0, 0); v.setProductVersion(1, 0, 0, 0);
+v.setStringValues({ lang: 1033, codepage: 1200 }, { ProductName: 'Riffle', FileDescription: 'Riffle', CompanyName: 'Koushik', OriginalFilename: 'Riffle.exe', InternalName: 'Riffle', LegalCopyright: 'Koushik' });
+v.outputToResourceEntries(res.entries);
+res.outputResource(pe);
+writeFileSync(exe, Buffer.from(pe.generate()));
+renameSync(exe, join(out, 'Riffle.exe'));
+execFileSync(process.env.MAKENSIS, ['-V2', `-DSRC=${out}`, `-DICON=${join(root, 'electron/icon.ico')}`, `-DOUT=${join(root, 'release/Riffle Setup.exe')}`, join(root, 'scripts/installer.nsi')], { stdio: 'inherit' });
