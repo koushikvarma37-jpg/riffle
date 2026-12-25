@@ -47,7 +47,7 @@ function Making({ clip, onLeave, onCancel, progress }: { clip: Clip; onLeave: ()
       </div>
       <p className="waiting-fact" role="status">
         {free
-          ? `${progress?.place ? `Number ${progress.place} in line for a free machine.` : progress?.state === 'making' ? 'Wan 2.2 is making your clip.' : 'Finding a free machine.'} Usually about a minute. Keep Riffle open until it’s done.`
+          ? `${progress?.place ? `Number ${progress.place} in line for a free machine.` : progress?.state === 'drawing' ? 'Drawing the first frame.' : progress?.state === 'making' ? 'Wan 2.2 is bringing it to life.' : 'Finding a free machine.'} Usually one to two minutes. Stay on this screen until it’s done.`
           : `${clip.state === 'queued' ? 'Waiting for a machine.' : 'HappyWan is making your clip.'} It usually takes 3 to 5 minutes. You can close Riffle and come back.`}
       </p>
       <div className="waiting-foot">
@@ -70,6 +70,7 @@ export function ClipView({ clip, progress, onClose, onAgain, onContinue, onDelet
       <Glass as="section" className="waiting" aria-label="Clip failed">
         <h2>This one didn’t make it</h2>
         <p className="waiting-fact">{clip.problem}</p>
+        {clip.detail && <details className="detail"><summary>What the server said</summary><p>{clip.detail}</p></details>}
         <div className="waiting-foot">
           <span className="waiting-title">{titleOf(clip)}</span>
           <button type="button" className="soft" onClick={onDelete}>Delete</button>

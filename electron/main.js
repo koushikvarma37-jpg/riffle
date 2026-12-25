@@ -22,7 +22,7 @@ async function serve(request) {
   const url = new URL(request.url);
   if (url.host !== 'riffle') return new Response('Not found', { status: 404 });
   // No server key ships with the app. It only ever uses the key typed into Settings.
-  if (url.pathname.startsWith('/api/')) return handle(request, app.isPackaged ? {} : { OPENROUTER_BASE: process.env.OPENROUTER_BASE, SPACE_WORDS: process.env.SPACE_WORDS, SPACE_PHOTO: process.env.SPACE_PHOTO, SPACE_PAIR: process.env.SPACE_PAIR });
+  if (url.pathname.startsWith('/api/')) return handle(request, app.isPackaged ? {} : { OPENROUTER_BASE: process.env.OPENROUTER_BASE, SPACE_IMAGE: process.env.SPACE_IMAGE, SPACE_BACKUP: process.env.SPACE_BACKUP, SPACE_PHOTO: process.env.SPACE_PHOTO, SPACE_PAIR: process.env.SPACE_PAIR });
   let path = normalize(join(dist, decodeURIComponent(url.pathname)));
   if (url.pathname === '/') path = join(dist, 'index.html');
   if (!path.startsWith(dist + sep)) return new Response('Not found', { status: 404 });

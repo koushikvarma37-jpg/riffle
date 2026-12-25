@@ -35,8 +35,9 @@ const settings = (env) => ({
   perVisitor: Math.max(0, Number(env.CLIPS_PER_VISITOR ?? 1) || 0),
   dailyUsd: Math.max(0, Number(env.DAILY_BUDGET_USD ?? 1) || 0),
   spaces: {
-    words: env.SPACE_WORDS || 'zerogpu-aoti/wan2-2-fp8da-aoti',
+    image: env.SPACE_IMAGE || 'black-forest-labs/FLUX.1-schnell',
     photo: env.SPACE_PHOTO || 'zerogpu-aoti/wan2-2-fp8da-aoti-faster',
+    backup: env.SPACE_BACKUP || 'r3gm/wan2-2-fp8da-aoti-preview',
     pair: env.SPACE_PAIR || 'multimodalart/wan-2-2-first-last-frame',
   },
   maxSeconds: Math.min(MAX_SECONDS, Number(env.HOSTED_MAX_SECONDS ?? 5) || 5),
@@ -225,11 +226,7 @@ async function config(request, s, ledger) {
   }
   return json({
     // Free Wan 2.2 servers. Point these at your own Hugging Face Spaces before a public launch.
-    spaces: {
-      words: s.spaces.words,
-      photo: s.spaces.photo,
-      pair: s.spaces.pair,
-    },
+    spaces: s.spaces,
     guests: Boolean(s.key && ledger && s.perVisitor > 0 && s.dailyUsd > 0),
     left,
     passcode: Boolean(s.key && s.pass),

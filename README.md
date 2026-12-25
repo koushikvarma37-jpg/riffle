@@ -26,7 +26,7 @@ On iPhone: open the site in Safari, tap Share, then Add to Home Screen.
 
 ## Before a public launch
 
-- Copy the three Hugging Face Spaces to your own account and set `SPACE_WORDS`, `SPACE_PHOTO` and `SPACE_PAIR`.
+- Run your own Hugging Face Spaces and set `SPACE_IMAGE`, `SPACE_PHOTO`, `SPACE_PAIR` and `SPACE_BACKUP`.
   The defaults are other people's demos and can change or disappear.
 - Vercel's free plan does not allow ads. Move to a paid plan or another host before turning them on.
 - Photos with people go to HappyWan only, because Alibaba screens for nude and sexual edits. Keep that rule.

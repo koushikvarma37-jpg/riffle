@@ -19,7 +19,7 @@ const quiet = matchMedia('(prefers-reduced-motion: reduce)');
 const forced = new URLSearchParams(location.search).get('hour') as Hour | null;
 const HOURS = ['dawn', 'day', 'dusk', 'night'];
 const pickHour = (): Hour => (forced && HOURS.includes(forced) ? forced : hourNow());
-const SPACES: Spaces = { words: 'zerogpu-aoti/wan2-2-fp8da-aoti', photo: 'zerogpu-aoti/wan2-2-fp8da-aoti-faster', pair: 'multimodalart/wan-2-2-first-last-frame' };
+const SPACES: Spaces = { image: 'black-forest-labs/FLUX.1-schnell', photo: 'zerogpu-aoti/wan2-2-fp8da-aoti-faster', backup: 'r3gm/wan2-2-fp8da-aoti-preview', pair: 'multimodalart/wan-2-2-first-last-frame' };
 const moving = (c: Clip) => c.state === 'queued' || c.state === 'making';
 
 export function App() {
@@ -169,14 +169,17 @@ export function App() {
   const runFree = async (clip: Clip, spaces: Spaces, token: string) => {
     const stop = new AbortController();
     running.current.set(clip.id, stop);
+    // A sleeping phone drops the live connection, so keep the screen on until it's done.
+    const lock = await navigator.wakeLock?.request('screen').catch(() => null);
     try {
       const video = await makeFree(clip.order, spaces, token, (p) => setProgress((m) => ({ ...m, [clip.id]: p })), stop.signal);
       const poster = await frameOf(video, 'start').then((p) => p.url).catch(() => null);
       patch(clip.id, { state: 'done', video, poster, seen: latest.current.open === clip.id });
     } catch (e) {
-      if (!stop.signal.aborted) patch(clip.id, { state: 'failed', problem: (e as Error).message });
+      if (!stop.signal.aborted) patch(clip.id, { state: 'failed', problem: (e as Error).message, detail: (e as ApiError).detail });
     } finally {
       running.current.delete(clip.id);
+      lock?.release().catch(() => {});
     }
   };
 

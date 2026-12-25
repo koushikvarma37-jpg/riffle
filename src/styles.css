@@ -132,6 +132,9 @@ textarea::placeholder { color: var(--soft-ink); opacity: 1; }
 .waiting-word { font-family: var(--hand); font-weight: 600; font-size: clamp(25px, 4.4vw, 36px); line-height: 1.15; letter-spacing: -0.015em; animation: write 0.7s steps(16) both; }
 .waiting-fact { font-weight: 500; text-wrap: pretty; }
 .waiting-foot { display: flex; align-items: center; gap: 12px; padding-top: 4px; }
+.detail { margin-top: 2px; font-size: 14px; }
+.detail summary { cursor: pointer; min-height: 32px; font-weight: 560; }
+.detail p { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .clock { font-variant-numeric: tabular-nums; font-weight: 640; font-size: 18px; min-width: 2.7em; }
 .waiting-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -196,6 +199,7 @@ main.viewing { justify-content: flex-start; perspective: 1800px; }
   .pick { grid-column: span 2; }
   .picks[data-n='3'] { grid-template-columns: 1.35fr 1fr 0.85fr; }
   .picks[data-n='3'] .pick { grid-column: span 1; }
+  .picks[data-n='4'] .pick { grid-column: span 3; }
   .picks[data-n='5'] .pick:nth-child(n + 4) { grid-column: span 3; }
   .pick { padding: 6px 10px 7px; }
   .go { flex-direction: column-reverse; align-items: stretch; gap: 8px; }

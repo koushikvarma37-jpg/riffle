@@ -1,7 +1,7 @@
 import type { Clip, Keys, Order, Server } from './types';
 
 export class ApiError extends Error {
-  constructor(public code: string, message: string, public status: number) {
+  constructor(public code: string, message: string, public status: number, public detail?: string) {
     super(message);
   }
 }

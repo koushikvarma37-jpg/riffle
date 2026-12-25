@@ -96,7 +96,7 @@ export function Composer({ order, server, paying, busy, problem, set, onMode, on
         : !order.first ? 'Add the first photo' : !order.last ? 'Add the last photo' : '';
 
   const cost =
-    free ? `Free${mode === 'words' ? ', wide' : ''}, 480p, no sound`
+    free ? 'Free, 480p, no sound'
     : paying === 'none' ? 'Needs an OpenRouter key'
       : guest ? (server?.left ? `Free, ${server.left} left today` : 'Today’s free clips are used up')
         : `About $${price.toFixed(2)}`;
@@ -139,11 +139,11 @@ export function Composer({ order, server, paying, busy, problem, set, onMode, on
         </div>
       </div>
 
-      <div className="picks" data-n={free ? 3 : mode === 'words' ? 6 : 5}>
+      <div className="picks" data-n={free ? (mode === 'words' ? 4 : 3) : mode === 'words' ? 6 : 5}>
         <Pick<ModelId> label="Model" value={order.model} onChange={(model) => set({ model })} options={[['wan22', 'Wan 2.2, free'], ['happywan', 'HappyWan'], ['happywan-prime', 'HappyWan Prime']]} />
         <Pick label="Length" value={order.seconds} onChange={(seconds) => set({ seconds })} options={lengths} />
         {!free && <Pick<Quality> label="Quality" value={order.quality} onChange={(quality) => set({ quality })} options={guest ? [['480p', '480p']] : [['480p', '480p'], ['720p', '720p'], ['1080p', '1080p']]} />}
-        {mode === 'words' && !free && <Pick<Shape> label="Shape" value={order.shape} onChange={(shape) => set({ shape })} options={[['16:9', 'Wide'], ['9:16', 'Tall'], ['1:1', 'Square'], ['4:3', 'Classic'], ['21:9', 'Cinema']]} />}
+        {mode === 'words' && <Pick<Shape> label="Shape" value={order.shape} onChange={(shape) => set({ shape })} options={[['16:9', 'Wide'], ['9:16', 'Tall'], ['1:1', 'Square'], ['4:3', 'Classic'], ['21:9', 'Cinema']]} />}
         <Pick label="Camera" value={order.camera} onChange={(camera) => set({ camera })} options={CAMERAS} />
         {!free && <Pick label="Sound" value={order.sound ? 'on' : 'off'} onChange={(v) => set({ sound: v === 'on' })} options={[['on', 'On'], ['off', 'Off']]} />}
       </div>
