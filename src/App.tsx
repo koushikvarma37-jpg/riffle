@@ -280,7 +280,7 @@ export function App() {
             {pending.length > 0 && !riding && (
               <button type="button" className="pill" onClick={() => setOpen(pending[0].id)}><Wheel size={18} turning />{pending.length === 1 ? '1 clip on its way' : `${pending.length} clips on their way`}</button>
             )}
-            <button type="button" className="pill" onClick={() => setSheet('library')}><Reel /><span className="wide">Your clips</span>{fresh > 0 && <b className="count" aria-label={`${fresh} new`}>{fresh}</b>}</button>
+            <button type="button" className="pill" aria-label={fresh ? `Your clips, ${fresh} new` : 'Your clips'} onClick={() => setSheet('library')}><Reel /><span className="wide">Your clips</span>{fresh > 0 && <b className="count" aria-label={`${fresh} new`}>{fresh}</b>}</button>
             <button type="button" className="pill only" aria-label="Settings" onClick={() => setSheet('settings')}><Gear /></button>
           </nav>
         </header>
